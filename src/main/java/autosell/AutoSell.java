@@ -36,7 +36,19 @@ public class AutoSell implements ClientModInitializer {
         while (tecla.consumeClick()) {
             activo = !activo;
             reiniciar();
-            avisar(mc, activo ? "AutoSell ACTIVADO" : "AutoSell desactivado");
+            if (!activo) {
+                avisar(mc, "AutoSell desactivado");
+            } else if (mc.player != null) {
+                int rieles = 0;
+                for (int i = 9; i < 36; i++) {
+                    ItemStack item = mc.player.getInventory().getItem(i);
+                    if (item.is(Items.POWERED_RAIL)) rieles += item.getCount();
+                }
+                avisar(mc, "AutoSell ACTIVADO - rieles en inventario: " + rieles);
+                mc.player.connection.sendCommand("sell"); // abre el menu de una vez
+                vendiendo = true;
+                espera = 40;
+            }
         }
         if (mc.player == null) {
             activo = false;
@@ -48,7 +60,7 @@ public class AutoSell implements ClientModInitializer {
                 && pantalla.getTitle().getString().toLowerCase().contains("sell")
                 && pantalla.getMenu().slots.size() == 90) {
             usarMenu(mc, pantalla.getMenu());
-        } else if (mc.gui.screen() == null && inventarioListo(mc)) {
+        } else if (mc.gui.screen() == null && hayRieles(mc)) {
             reiniciar();
             vendiendo = true;
             mc.player.connection.sendCommand("sell");
@@ -56,21 +68,18 @@ public class AutoSell implements ClientModInitializer {
         }
     }
 
-    // Inventario principal lleno y con al menos un stack de rieles
-    private boolean inventarioListo(Minecraft mc) {
-        boolean hayRieles = false;
+    // Al menos un stack de rieles en el inventario (sin la hotbar)
+    private boolean hayRieles(Minecraft mc) {
         for (int i = 9; i < 36; i++) {
-            ItemStack item = mc.player.getInventory().getItem(i);
-            if (item.isEmpty()) return false;
-            if (item.is(Items.RAIL)) hayRieles = true;
+            if (mc.player.getInventory().getItem(i).is(Items.POWERED_RAIL)) return true;
         }
-        return hayRieles;
+        return false;
     }
 
     private void usarMenu(Minecraft mc, AbstractContainerMenu menu) {
-        // Si el menu ya esta abierto, solo empieza cuando el inventario esta lleno
+        // Si el menu ya esta abierto, espera a que haya rieles
         if (!vendiendo) {
-            if (!inventarioListo(mc)) return;
+            if (!hayRieles(mc)) return;
             vendiendo = true;
         }
 
@@ -86,7 +95,7 @@ public class AutoSell implements ClientModInitializer {
 
         // Pasa un stack de rieles cada pocos ticks
         for (int i = INV_INICIO; i <= INV_FIN; i++) {
-            if (menu.getSlot(i).getItem().is(Items.RAIL)) {
+            if (menu.getSlot(i).getItem().is(Items.POWERED_RAIL)) {
                 if (++intentos > 60) {
                     detener(mc, "AutoSell detenido: no pude mover los rieles");
                     return;
@@ -103,7 +112,7 @@ public class AutoSell implements ClientModInitializer {
         }
 
         ItemStack boton = menu.getSlot(BOTON_VENDER).getItem();
-        if (boton.isEmpty() || boton.is(Items.RAIL)) {
+        if (boton.isEmpty() || boton.is(Items.POWERED_RAIL)) {
             detener(mc, "AutoSell detenido: no encontre el boton de vender");
             return;
         }
@@ -114,7 +123,7 @@ public class AutoSell implements ClientModInitializer {
 
     private boolean hayRielesEnMenu(AbstractContainerMenu menu) {
         for (int i = 0; i < INV_INICIO; i++) {
-            if (menu.getSlot(i).getItem().is(Items.RAIL)) return true;
+            if (menu.getSlot(i).getItem().is(Items.POWERED_RAIL)) return true;
         }
         return false;
     }
