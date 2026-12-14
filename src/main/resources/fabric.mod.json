@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "autosell-rieles",
+  "version": "1.0.0",
+  "name": "AutoSell Rieles",
+  "environment": "client",
+  "entrypoints": { "client": ["autosell.AutoSell"] },
+  "depends": { "fabricloader": ">=0.19.3", "minecraft": "~26.3-", "java": ">=25", "fabric-api": "*" }
+}

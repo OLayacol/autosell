@@ -1,0 +1,10 @@
+COMO COMPILARLO (Windows)
+1. Instala Java JDK 25 (https://adoptium.net), marcando la opcion JAVA_HOME.
+2. Descomprime el zip y haz doble clic en COMPILAR.bat (necesita internet).
+3. Copia build\libs\autosell-rieles-1.0.0.jar a la carpeta mods de .minecraft
+4. Pon tambien Fabric API para 26.3 en mods e inicia con el perfil de Fabric.
+
+USO
+- K: activar / desactivar. Con el menu abierto, primero Esc y luego K.
+- Vende cuando las 27 casillas del inventario (sin la hotbar) estan llenas.
+- Solo mueve rieles normales. La hotbar no se toca.
