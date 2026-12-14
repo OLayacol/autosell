@@ -57,7 +57,7 @@ public class AutoSell implements ClientModInitializer {
         if (!activo || espera-- > 0) return;
 
         if (mc.gui.screen() instanceof AbstractContainerScreen<?> pantalla
-                && pantalla.getTitle().getString().toLowerCase().contains("sell")
+                && pantalla.getTitle().getString().toLowerCase().contains("vender")
                 && pantalla.getMenu().slots.size() == 90) {
             usarMenu(mc, pantalla.getMenu());
         } else if (mc.gui.screen() == null && hayRieles(mc)) {
